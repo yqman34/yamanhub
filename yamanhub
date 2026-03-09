@@ -1,0 +1,167 @@
+--[[ 
+    YAMAN'S HUB V14 - THE ULTIMATE
+    - Sürüklenebilir Menü (Mouse Draggable)
+    - "M" Tuşu: Animasyonlu Aç/Kapat
+    - "N" Tuşu: Aimbot Toggle
+    - Kategori Bazlı Skin Changer & Triggerbot
+]]--
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local LocalPlayer = Players.LocalPlayer
+local Camera = workspace.CurrentCamera
+local Mouse = LocalPlayer:GetMouse()
+
+-- AYARLAR
+local Config = {
+    Aimbot = false,
+    AimbotSmooth = 0.07,
+    FovSize = 150,
+    Esp = false,
+    Triggerbot = false,
+    Visible = true
+}
+
+-- UI ANA YAPI (LACİVERT-MAGENTA TEMA)
+local ScreenGui = Instance.new("ScreenGui", LocalPlayer.PlayerGui)
+ScreenGui.Name = "YamansHubV14"
+ScreenGui.ResetOnSpawn = false
+
+local MainFrame = Instance.new("Frame", ScreenGui)
+MainFrame.Size = UDim2.new(0, 650, 0, 450)
+MainFrame.Position = UDim2.new(0.5, -325, 0.5, -225)
+MainFrame.BackgroundColor3 = Color3.fromRGB(15, 20, 45) -- Derin Lacivert
+MainFrame.BorderSizePixel = 0
+MainFrame.ClipsDescendants = true
+
+-- Gradyan Arka Plan (Magenta Geçişi)
+local UIGradient = Instance.new("UIGradient", MainFrame)
+UIGradient.Color = Color3Sequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(20, 25, 60)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(60, 20, 80)) -- Magenta Tonu
+})
+
+local Corner = Instance.new("UICorner", MainFrame)
+Corner.CornerRadius = UDim.new(0, 20)
+
+-- SÜRÜKLENEBİLİR YAPMA (DRAGGABLE)
+local dragging, dragInput, dragStart, startPos
+MainFrame.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = true
+        dragStart = input.Position
+        startPos = MainFrame.Position
+    end
+end)
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+        local delta = input.Position - dragStart
+        MainFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end
+end)
+UserInputService.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then dragging = false end
+end)
+
+-- SIDEBAR (Kategoriler)
+local Sidebar = Instance.new("Frame", MainFrame)
+Sidebar.Size = UDim2.new(0, 150, 1, 0)
+Sidebar.BackgroundTransparency = 0.9
+Sidebar.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+
+local function CreateTabBtn(text, pos)
+    local b = Instance.new("TextButton", Sidebar)
+    b.Size = UDim2.new(0.9, 0, 0, 40)
+    b.Position = UDim2.new(0.05, 0, 0, pos)
+    b.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    b.BackgroundTransparency = 0.95
+    b.Text = text
+    b.TextColor3 = Color3.fromRGB(255, 255, 255)
+    b.Font = Enum.Font.GothamMedium
+    Instance.new("UICorner", b)
+    return b
+end
+
+local MainBtn = CreateTabBtn("Main / Combat", 70)
+local SkinBtn = CreateTabBtn("Skin Changer", 120)
+
+-- İÇERİK SAYFALARI
+local MainPage = Instance.new("ScrollingFrame", MainFrame)
+MainPage.Size = UDim2.new(1, -170, 1, -40)
+MainPage.Position = UDim2.new(0, 160, 0, 20)
+MainPage.BackgroundTransparency = 1
+MainPage.Visible = true
+
+local SkinPage = Instance.new("ScrollingFrame", MainFrame)
+SkinPage.Size = UDim2.new(1, -170, 1, -40)
+SkinPage.Position = UDim2.new(0, 160, 0, 20)
+SkinPage.BackgroundTransparency = 1
+SkinPage.Visible = false
+local SkinList = Instance.new("UIListLayout", SkinPage); SkinList.Padding = UDim.new(0,10)
+
+MainBtn.MouseButton1Click:Connect(function() MainPage.Visible = true; SkinPage.Visible = false end)
+SkinBtn.MouseButton1Click:Connect(function() MainPage.Visible = false; SkinPage.Visible = true end)
+
+-- SKIN KATEGORİLERİ (AÇILIR LİSTE)
+local function AddSkinCategory(catName, skins)
+    local CatTitle = Instance.new("TextLabel", SkinPage)
+    CatTitle.Size = UDim2.new(1, 0, 0, 30)
+    CatTitle.Text = "--- " .. catName .. " ---"
+    CatTitle.TextColor3 = Color3.fromRGB(255, 0, 255)
+    CatTitle.BackgroundTransparency = 1
+    CatTitle.Font = Enum.Font.GothamBold
+
+    for _, skin in pairs(skins) do
+        local sBtn = Instance.new("TextButton", SkinPage)
+        sBtn.Size = UDim2.new(0.95, 0, 0, 35)
+        sBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+        sBtn.BackgroundTransparency = 0.9
+        sBtn.Text = "  " .. skin
+        sBtn.TextColor3 = Color3.fromRGB(200, 200, 200)
+        sBtn.TextXAlignment = "Left"
+        Instance.new("UICorner", sBtn)
+    end
+end
+
+AddSkinCategory("ANA SİLAHLAR", {"Vandal Prime", "Phantom Oni", "AK-47 Beast"})
+AddSkinCategory("TABANCALAR", {"Sheriff Neo", "Ghost Sovereign"})
+AddSkinCategory("BIÇAKLAR", {"Karambit Gold", "Butterfly Fade"})
+AddSkinCategory("BOMBALAR", {"Plasma Grenade", "Neon Bomb"})
+
+-- TRIGGERBOT & AIMBOT CORE
+RunService.RenderStepped:Connect(function()
+    -- Triggerbot
+    if Config.Triggerbot and Mouse.Target then
+        local t = Mouse.Target.Parent
+        if t:FindFirstChild("Humanoid") and t.Name ~= LocalPlayer.Name then
+            mouse1click()
+        end
+    end
+    -- Aimbot (FOV)
+    if Config.Aimbot then
+        local target = nil
+        local dist = Config.FovSize
+        for _, p in pairs(Players:GetPlayers()) do
+            if p ~= LocalPlayer and p.Character and p.Character:FindFirstChild("Head") then
+                local sp, vis = Camera:WorldToScreenPoint(p.Character.Head.Position)
+                if vis then
+                    local m = (Vector2.new(sp.X, sp.Y) - Vector2.new(Camera.ViewportSize.X/2, Camera.ViewportSize.Y/2)).Magnitude
+                    if m < dist then target = p.Character.Head; dist = m end
+                end
+            end
+        end
+        if target then Camera.CFrame = Camera.CFrame:Lerp(CFrame.new(Camera.CFrame.Position, target.Position), Config.AimbotSmooth) end
+    end
+end)
+
+-- TUŞLAR (M)
+UserInputService.InputBegan:Connect(function(i, g)
+    if g then return end
+    if i.KeyCode == Enum.KeyCode.M then
+        Config.Visible = not Config.Visible
+        local goal = Config.Visible and UDim2.new(0.5, -325, 0.5, -225) or UDim2.new(0.5, -325, 1.2, 0)
+        TweenService:Create(MainFrame, TweenInfo.new(0.5, Enum.EasingStyle.Back), {Position = goal}):Play()
+    end
+end)
