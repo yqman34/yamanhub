@@ -1,9 +1,8 @@
 --[[ 
-    YAMAN'S HUB V14 - THE ULTIMATE
-    - Sürüklenebilir Menü (Mouse Draggable)
-    - "M" Tuşu: Animasyonlu Aç/Kapat
-    - "N" Tuşu: Aimbot Toggle
-    - Kategori Bazlı Skin Changer & Triggerbot
+    YAMAN'S HUB V15 - THE ULTIMATE FIX
+    - M: Aç/Kapat (Animasyonlu) | N: Aimbot Toggle
+    - Sürüklenebilir, Lacivert-Magenta Tema
+    - Kategori Bazlı Skinler & Triggerbot
 ]]--
 
 local Players = game:GetService("Players")
@@ -17,36 +16,35 @@ local Mouse = LocalPlayer:GetMouse()
 -- AYARLAR
 local Config = {
     Aimbot = false,
-    AimbotSmooth = 0.07,
+    AimbotSmooth = 0.08,
     FovSize = 150,
     Esp = false,
     Triggerbot = false,
     Visible = true
 }
 
--- UI ANA YAPI (LACİVERT-MAGENTA TEMA)
+-- UI ANA YAPI
 local ScreenGui = Instance.new("ScreenGui", LocalPlayer.PlayerGui)
-ScreenGui.Name = "YamansHubV14"
+ScreenGui.Name = "YamansHubV15"
 ScreenGui.ResetOnSpawn = false
 
 local MainFrame = Instance.new("Frame", ScreenGui)
-MainFrame.Size = UDim2.new(0, 650, 0, 450)
-MainFrame.Position = UDim2.new(0.5, -325, 0.5, -225)
-MainFrame.BackgroundColor3 = Color3.fromRGB(15, 20, 45) -- Derin Lacivert
+MainFrame.Size = UDim2.new(0, 600, 0, 400)
+MainFrame.Position = UDim2.new(0.5, -300, 0.5, -200)
+MainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 35) -- Derin Lacivert
 MainFrame.BorderSizePixel = 0
-MainFrame.ClipsDescendants = true
-
--- Gradyan Arka Plan (Magenta Geçişi)
-local UIGradient = Instance.new("UIGradient", MainFrame)
-UIGradient.Color = Color3Sequence.new({
-    ColorSequenceKeypoint.new(0, Color3.fromRGB(20, 25, 60)),
-    ColorSequenceKeypoint.new(1, Color3.fromRGB(60, 20, 80)) -- Magenta Tonu
-})
 
 local Corner = Instance.new("UICorner", MainFrame)
-Corner.CornerRadius = UDim.new(0, 20)
+Corner.CornerRadius = UDim.new(0, 15)
 
--- SÜRÜKLENEBİLİR YAPMA (DRAGGABLE)
+-- Renk Geçişi (Magenta Gradyan)
+local Gradient = Instance.new("UIGradient", MainFrame)
+Gradient.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(20, 20, 50)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(80, 20, 100))
+})
+
+-- SÜRÜKLENEBİLİR YAPMA (DRAG)
 local dragging, dragInput, dragStart, startPos
 MainFrame.InputBegan:Connect(function(input)
     if input.UserInputType == Enum.UserInputType.MouseButton1 then
@@ -65,81 +63,118 @@ UserInputService.InputEnded:Connect(function(input)
     if input.UserInputType == Enum.UserInputType.MouseButton1 then dragging = false end
 end)
 
--- SIDEBAR (Kategoriler)
+-- SIDEBAR
 local Sidebar = Instance.new("Frame", MainFrame)
-Sidebar.Size = UDim2.new(0, 150, 1, 0)
-Sidebar.BackgroundTransparency = 0.9
+Sidebar.Size = UDim2.new(0, 140, 1, 0)
+Sidebar.BackgroundTransparency = 0.95
 Sidebar.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
 
-local function CreateTabBtn(text, pos)
-    local b = Instance.new("TextButton", Sidebar)
-    b.Size = UDim2.new(0.9, 0, 0, 40)
-    b.Position = UDim2.new(0.05, 0, 0, pos)
-    b.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-    b.BackgroundTransparency = 0.95
-    b.Text = text
-    b.TextColor3 = Color3.fromRGB(255, 255, 255)
-    b.Font = Enum.Font.GothamMedium
-    Instance.new("UICorner", b)
-    return b
+local SidebarList = Instance.new("UIListLayout", Sidebar)
+SidebarList.Padding = UDim.new(0, 10)
+SidebarList.HorizontalAlignment = "Center"
+
+Instance.new("TextLabel", Sidebar).Text = "Yaman's Hub"
+Sidebar:FindFirstChildOfClass("TextLabel").Size = UDim2.new(1, 0, 0, 50)
+Sidebar:FindFirstChildOfClass("TextLabel").TextColor3 = Color3.fromRGB(255, 255, 255)
+Sidebar:FindFirstChildOfClass("TextLabel").Font = "GothamBold"
+Sidebar:FindFirstChildOfClass("TextLabel").BackgroundTransparency = 1
+
+-- SAYFALAR
+local Pages = Instance.new("Frame", MainFrame)
+Pages.Size = UDim2.new(1, -150, 1, -20)
+Pages.Position = UDim2.new(0, 145, 0, 10)
+Pages.BackgroundTransparency = 1
+
+local function CreatePage()
+    local p = Instance.new("ScrollingFrame", Pages)
+    p.Size = UDim2.new(1, 0, 1, 0)
+    p.BackgroundTransparency = 1
+    p.Visible = false
+    p.ScrollBarThickness = 2
+    local l = Instance.new("UIListLayout", p)
+    l.Padding = UDim.new(0, 10)
+    return p
 end
 
-local MainBtn = CreateTabBtn("Main / Combat", 70)
-local SkinBtn = CreateTabBtn("Skin Changer", 120)
-
--- İÇERİK SAYFALARI
-local MainPage = Instance.new("ScrollingFrame", MainFrame)
-MainPage.Size = UDim2.new(1, -170, 1, -40)
-MainPage.Position = UDim2.new(0, 160, 0, 20)
-MainPage.BackgroundTransparency = 1
+local MainPage = CreatePage()
+local SkinPage = CreatePage()
 MainPage.Visible = true
 
-local SkinPage = Instance.new("ScrollingFrame", MainFrame)
-SkinPage.Size = UDim2.new(1, -170, 1, -40)
-SkinPage.Position = UDim2.new(0, 160, 0, 20)
-SkinPage.BackgroundTransparency = 1
-SkinPage.Visible = false
-local SkinList = Instance.new("UIListLayout", SkinPage); SkinList.Padding = UDim.new(0,10)
+-- SEKME BUTONLARI
+local function TabBtn(txt, page)
+    local b = Instance.new("TextButton", Sidebar)
+    b.Size = UDim2.new(0.9, 0, 0, 35)
+    b.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    b.BackgroundTransparency = 0.9
+    b.Text = txt
+    b.TextColor3 = Color3.fromRGB(255, 255, 255)
+    b.Font = "Gotham"
+    Instance.new("UICorner", b)
+    b.MouseButton1Click:Connect(function()
+        MainPage.Visible = false
+        SkinPage.Visible = false
+        page.Visible = true
+    end)
+end
 
-MainBtn.MouseButton1Click:Connect(function() MainPage.Visible = true; SkinPage.Visible = false end)
-SkinBtn.MouseButton1Click:Connect(function() MainPage.Visible = false; SkinPage.Visible = true end)
+TabBtn("Combat", MainPage)
+TabBtn("Skins", SkinPage)
 
--- SKIN KATEGORİLERİ (AÇILIR LİSTE)
-local function AddSkinCategory(catName, skins)
-    local CatTitle = Instance.new("TextLabel", SkinPage)
-    CatTitle.Size = UDim2.new(1, 0, 0, 30)
-    CatTitle.Text = "--- " .. catName .. " ---"
-    CatTitle.TextColor3 = Color3.fromRGB(255, 0, 255)
-    CatTitle.BackgroundTransparency = 1
-    CatTitle.Font = Enum.Font.GothamBold
+-- TOGGLE SİSTEMİ
+local function AddToggle(parent, text, configKey)
+    local btn = Instance.new("TextButton", parent)
+    btn.Size = UDim2.new(0.95, 0, 0, 40)
+    btn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    btn.BackgroundTransparency = 0.92
+    btn.Text = "  " .. text .. ": " .. (Config[configKey] and "ON" or "OFF")
+    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.TextXAlignment = "Left"
+    btn.Font = "Gotham"
+    Instance.new("UICorner", btn)
 
-    for _, skin in pairs(skins) do
-        local sBtn = Instance.new("TextButton", SkinPage)
-        sBtn.Size = UDim2.new(0.95, 0, 0, 35)
-        sBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-        sBtn.BackgroundTransparency = 0.9
-        sBtn.Text = "  " .. skin
-        sBtn.TextColor3 = Color3.fromRGB(200, 200, 200)
-        sBtn.TextXAlignment = "Left"
-        Instance.new("UICorner", sBtn)
+    btn.MouseButton1Click:Connect(function()
+        Config[configKey] = not Config[configKey]
+        btn.Text = "  " .. text .. ": " .. (Config[configKey] and "ON" or "OFF")
+        btn.TextColor3 = Config[configKey] and Color3.fromRGB(255, 0, 255) or Color3.fromRGB(255, 255, 255)
+    end)
+end
+
+AddToggle(MainPage, "Aimbot (N Key)", "Aimbot")
+AddToggle(MainPage, "Triggerbot", "Triggerbot")
+AddToggle(MainPage, "Elite ESP", "Esp")
+
+-- SKIN SİSTEMİ (KATEGORİLER)
+local function AddSkinCat(name, list)
+    local t = Instance.new("TextLabel", SkinPage)
+    t.Size = UDim2.new(1, 0, 0, 30)
+    t.Text = "--- " .. name .. " ---"
+    t.TextColor3 = Color3.fromRGB(0, 255, 255)
+    t.BackgroundTransparency = 1
+    t.Font = "GothamBold"
+
+    for _, s in pairs(list) do
+        local sb = Instance.new("TextButton", SkinPage)
+        sb.Size = UDim2.new(0.9, 0, 0, 30)
+        sb.Text = s
+        sb.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+        sb.BackgroundTransparency = 0.8
+        sb.TextColor3 = Color3.fromRGB(200, 200, 200)
+        Instance.new("UICorner", sb)
     end
 end
 
-AddSkinCategory("ANA SİLAHLAR", {"Vandal Prime", "Phantom Oni", "AK-47 Beast"})
-AddSkinCategory("TABANCALAR", {"Sheriff Neo", "Ghost Sovereign"})
-AddSkinCategory("BIÇAKLAR", {"Karambit Gold", "Butterfly Fade"})
-AddSkinCategory("BOMBALAR", {"Plasma Grenade", "Neon Bomb"})
+AddSkinCat("ANA SİLAH", {"Vandal", "Phantom", "AK47"})
+AddSkinCat("BIÇAK", {"Karambit", "Butterfly"})
 
--- TRIGGERBOT & AIMBOT CORE
+-- CORE MANTIĞI (Aimbot & Trigger)
 RunService.RenderStepped:Connect(function()
-    -- Triggerbot
     if Config.Triggerbot and Mouse.Target then
-        local t = Mouse.Target.Parent
-        if t:FindFirstChild("Humanoid") and t.Name ~= LocalPlayer.Name then
+        local hum = Mouse.Target.Parent:FindFirstChild("Humanoid")
+        if hum and Mouse.Target.Parent.Name ~= LocalPlayer.Name then
             mouse1click()
         end
     end
-    -- Aimbot (FOV)
+
     if Config.Aimbot then
         local target = nil
         local dist = Config.FovSize
@@ -156,12 +191,12 @@ RunService.RenderStepped:Connect(function()
     end
 end)
 
--- TUŞLAR (M)
+-- "M" TUŞU ANİMASYONU
 UserInputService.InputBegan:Connect(function(i, g)
     if g then return end
     if i.KeyCode == Enum.KeyCode.M then
         Config.Visible = not Config.Visible
-        local goal = Config.Visible and UDim2.new(0.5, -325, 0.5, -225) or UDim2.new(0.5, -325, 1.2, 0)
-        TweenService:Create(MainFrame, TweenInfo.new(0.5, Enum.EasingStyle.Back), {Position = goal}):Play()
+        local goal = Config.Visible and UDim2.new(0.5, -300, 0.5, -200) or UDim2.new(0.5, -300, 1.3, 0)
+        TweenService:Create(MainFrame, TweenInfo.new(0.5, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {Position = goal}):Play()
     end
 end)
